@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace WaveWarlord
+namespace WaveWarlord.Input
 {
     /// <summary>
     /// 玩家输入读取器：唯一直接访问 Input System 的组件。
