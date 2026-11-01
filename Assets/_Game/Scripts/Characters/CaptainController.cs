@@ -1,5 +1,6 @@
 using UnityEngine;
 using WaveWarlord.Input;
+using WaveWarlord.Interaction;
 
 namespace WaveWarlord.Characters
 {
@@ -7,8 +8,9 @@ namespace WaveWarlord.Characters
     /// 船长控制器（玩家的大脑）：按参考系（通常是相机）把输入转换为移动意图——方向、步态与朝向，交给 CharacterMotor 执行。
     /// 奔跑为切换模式：按一下进入、再按一下退出；停止输入超过宽限时间后自动退出。
     /// 不持有速度等身体能力，不直接移动角色，也不处理 deltaTime。
+    /// 交互键由这里转发：收到 InteractPressed 后调用 InteractionDetector.TryInteract（Detector 不认识输入层）。
     /// </summary>
-    [RequireComponent(typeof(PlayerInputReader), typeof(CharacterMotor))]
+    [RequireComponent(typeof(PlayerInputReader), typeof(CharacterMotor), typeof(InteractionDetector))]
     public class CaptainController : MonoBehaviour
     {
         /// <summary>输入长度的平方低于此值视为停止（容忍摇杆回中后的微小漂移）。</summary>
@@ -25,16 +27,26 @@ namespace WaveWarlord.Characters
 
         private PlayerInputReader inputReader;
         private CharacterMotor motor;
+        private InteractionDetector detector;
 
         private void Awake()
         {
             inputReader = GetComponent<PlayerInputReader>();
             motor = GetComponent<CharacterMotor>();
+            detector = GetComponent<InteractionDetector>();
         }
 
-        private void OnEnable() => inputReader.SprintPressed += OnSprintPressed;
+        private void OnEnable()
+        {
+            inputReader.SprintPressed += OnSprintPressed;
+            inputReader.InteractPressed += OnInteractPressed;
+        }
 
-        private void OnDisable() => inputReader.SprintPressed -= OnSprintPressed;
+        private void OnDisable()
+        {
+            inputReader.SprintPressed -= OnSprintPressed;
+            inputReader.InteractPressed -= OnInteractPressed;
+        }
 
         private void Update()
         {
@@ -47,6 +59,11 @@ namespace WaveWarlord.Characters
 
         /// <summary>当前步态：奔跑状态下为 Sprint，否则为 Walk。</summary>
         private Gait CurrentGait => isSprinting ? Gait.Sprint : Gait.Walk;
+
+        private void OnInteractPressed()
+        {
+            detector.TryInteract();
+        }
 
         private void OnSprintPressed()
         {
