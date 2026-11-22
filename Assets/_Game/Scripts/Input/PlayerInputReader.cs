@@ -48,25 +48,28 @@ namespace WaveWarlord.Input
             input.Disable();  // 所有动作表一起停用
         }
 
-        /// <summary>切换输入模式：启用该模式的动作表，停用其余的。</summary>
+        /// <summary>
+        /// 切换输入模式：启用该模式的动作表，停用其余的。
+        /// Enable()/Disable() 重复调用没有副作用，所以不判断“是否已经是这个模式”
+        /// （OnEnable 里第一次 SetMode(Gameplay) 时 Mode 的默认值就是 Gameplay，判断了反而会跳过启用）。
+        /// 新增模式必须在这里加分支，漏写会在 default 里立即报错，而不是静默不切换。
+        /// </summary>
         public void SetMode(InputMode mode)
         {
-            // TODO(你写):
-            //   1. 记下 Mode。
-            //   2. Gameplay → 启用 input.Player、停用 input.UI；UI → 反过来。
-            //   提示：Enable()/Disable() 重复调用没有副作用，不需要先判断“是否已经是这个模式”
-            //   （想一想：OnEnable 里第一次 SetMode(Gameplay)，而 Mode 的默认值就是 Gameplay）。
-            Mode = mode;
-            if (mode == InputMode.Gameplay)
+            switch (mode)
             {
-                input.Player.Enable();
-                input.UI.Disable();
+                case InputMode.Gameplay:
+                    input.Player.Enable();
+                    input.UI.Disable();
+                    break;
+                case InputMode.UI:
+                    input.Player.Disable();
+                    input.UI.Enable();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(mode), mode, "SetMode 未处理该输入模式");
             }
-            else if (mode == InputMode.UI)
-            {
-                input.Player.Disable();
-                input.UI.Enable();
-            }
+            Mode = mode;  // 切换成功后才记录，未处理的模式不会让 Mode 与动作表状态不一致
         }
 
         private void OnDestroy() => input.Dispose();

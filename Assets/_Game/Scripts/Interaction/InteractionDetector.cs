@@ -11,6 +11,7 @@ namespace WaveWarlord.Interaction
     /// 结构：
     ///   对外：event FocusChanged（焦点变了才触发，无焦点时参数为 null）；TryInteract()
     ///   每帧（Update，组合方法）：FindNearest → UpdateFocus
+    ///   停用（OnDisable）：清空焦点并通知
     ///   数据：检测半径、LayerMask（序列化）；预分配的碰撞体缓冲数组；当前焦点
     ///
     /// 设计依据：Documentation/设计/R1-W3_交互与输入模式.md（A2、A3、A4、A6）。
@@ -58,6 +59,14 @@ namespace WaveWarlord.Interaction
             IInteractable nearest = FindNearest();  // 1. 找出范围内最近的可交互物
             UpdateFocus(nearest);                   // 2. 与上一帧比较，变了才通知
         }
+
+        
+
+        /// <summary>
+        /// 停用时清空焦点并通知：否则提示会停在最后一个焦点上，停用期间 TryInteract 也还能对它交互；
+        /// 重新启用后下一帧 Update 会重新找焦点并照常通知。
+        /// </summary>
+        private void OnDisable() => UpdateFocus(null);
 
         /// <summary>找出半径内最近的可交互物；没有则返回 null。</summary>
         private IInteractable FindNearest()

@@ -1,5 +1,6 @@
 using UnityEngine;
 using WaveWarlord.Events;
+using WaveWarlord.Framework;
 using WaveWarlord.Input;
 
 namespace WaveWarlord.UI
@@ -27,6 +28,12 @@ namespace WaveWarlord.UI
 
         private bool isOpen;
         private int openedFrame = -1;  // 面板打开时的帧号，用来忽略同一帧的关闭键
+
+        private SessionStatsModule stats;
+        private void Awake()
+        {
+            stats = GameBootstrap.Services.Get<SessionStatsModule>();
+        }
 
         private void OnEnable()
         {
@@ -80,6 +87,7 @@ namespace WaveWarlord.UI
             isOpen = true;
             openedFrame = Time.frameCount;
             EventBus.Publish(new PanelOpened(PanelId));
+            Debug.Log($"[SessionStats] 本局面板累计打开：{stats.PanelOpenCount} 次", this);
         }
 
         private void Close()
