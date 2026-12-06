@@ -39,6 +39,9 @@ namespace WaveWarlord.Characters
         private Gait currentGait;
         private float verticalSpeed;      // 米/秒，向上为正
 
+        /// <summary>本帧水平期望速度向量（米/秒，y 恒为 0），供表现层只读消费。</summary>
+        public Vector3 PlanarVelocity { get; private set; }
+
         /// <summary>是否着地。注意：反映的是上一次 Move 时底部是否发生碰撞，不是实时探测。</summary>
         public bool IsGrounded => controller.isGrounded;
 
@@ -48,9 +51,17 @@ namespace WaveWarlord.Characters
             facingDirection = transform.forward;  // 避免开局为零向量导致 LookRotation 警告
         }
 
-        /// <summary>设置移动意图：方向长度会被限制在 1 以内（Motor 是唯一保证者），速度由步态决定。</summary>
+        private void OnDisable()
+        {
+            moveDirection = Vector3.zero;
+            PlanarVelocity = Vector3.zero;
+            verticalSpeed = 0f;
+        }
+
+        /// <summary>设置移动意图：只取水平分量并限制长度在 1 以内，速度由步态决定。</summary>
         public void SetMoveIntent(Vector3 direction, Gait gait)
         {
+            direction.y = 0f;
             moveDirection = Vector3.ClampMagnitude(direction, 1f);
             currentGait = gait;
         }
@@ -68,9 +79,9 @@ namespace WaveWarlord.Characters
 
         private void Update()
         {
-            TurnTowardsFacing();  // 1. 转向目标朝向
-            ApplyGravity();       // 2. 施加重力
-            Move();               // 3. 按步态移动（每帧只调用一次 CharacterController.Move）
+            TurnTowardsFacing();
+            float verticalSpeedThisFrame = IntegrateGravity();
+            Move(verticalSpeedThisFrame);
         }
 
         /// <summary>当前步态对应的速度（米/秒）。</summary>
@@ -93,21 +104,23 @@ namespace WaveWarlord.Characters
             }
         }
 
-        private void ApplyGravity()
+        private float IntegrateGravity()
         {
             if (IsGrounded && verticalSpeed < 0f)
             {
                 verticalSpeed = GroundVerticalSpeed;
+                return verticalSpeed;
             }
-            else
-            {
-                verticalSpeed += Physics.gravity.y * gravityScale * Time.deltaTime;
-            }
+            float acceleration = Physics.gravity.y * gravityScale;
+            float midStepSpeed = verticalSpeed + acceleration * 0.5f * Time.deltaTime;
+            verticalSpeed += acceleration * Time.deltaTime;
+            return midStepSpeed;
         }
 
-        private void Move()
+        private void Move(float verticalSpeedThisFrame)
         {
-            Vector3 velocity = moveDirection * CurrentSpeed + Vector3.up * verticalSpeed;
+            PlanarVelocity = moveDirection * CurrentSpeed;
+            Vector3 velocity = PlanarVelocity + Vector3.up * verticalSpeedThisFrame;
             controller.Move(velocity * Time.deltaTime);
         }
     }

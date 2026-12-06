@@ -20,3 +20,13 @@
 !/.env.example
 .DS_Store
 Thumbs.db
+
+# Paid / third-party assets (never commit to public repo)
+/Assets/PolygonPirates/
+/Assets/PolygonPirates.meta
+/Assets/GreenTree/
+/Assets/GreenTree.meta
+/Assets/Kevin Iglesias/
+/Assets/Kevin Iglesias.meta
+/Assets/_ThirdParty/
+/Assets/_ThirdParty.meta
