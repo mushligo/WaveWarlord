@@ -1,5 +1,5 @@
 # WaveWarlord 当前断点（每次收工只改这 3 行）
 
-1. **当前进度**：计划 V4.2 终定版与系统总图 0.6 已落盘（确立“外围 AI 直出提速 × 你死磕纯 C# GAS 与三层战术智能体双核”）；R1.5 代码除味与修复已完成，待 Unity 核验提交。
-2. **下次打开工程第一个动作**：切回 Unity 确认 Console 零编译错误、Play 移动与交互正常后提交 R1.5；随后把选好的人形角色/动画素材包放进工程（付费包放 `Assets/_ThirdParty/`），我直接帮你配好 `Captain` 视觉子节点与 `.gitignore`。
-3. **R2 阶段剩余项**：① 助手配好人形挂载与基础胶水 → ② 你从空白手写 `CharacterAnimator.cs` v1（驱动混合树、上半身遮罩与动画事件回调门禁）→ ③ 联调交互转身进入 R3 寒假 GAS 核心。
+1. **当前进度**：R1.5 已核验提交；R2（角色人形换皮、1D 混合树＋空中状态＋UpperBody 分层遮罩、你亲手编写并重构的 `CharacterAnimator`、`AnimationEventRelay` 转发与交互平滑转身联动）已在 Unity 编辑器 Play 验收通过，待提交 R2。
+2. **下次打开工程第一个动作**：提交 R2 改动后回主干汇报“R2 完成”，开启寒假 R3（纯 C# 实时 GAS 引擎：`AttributeSet` / `GameplayTag` / `GameplayEffect` / 有序 `DamagePipeline` + EditMode 单测）。
+3. **本阶段剩余项**：R2 无剩余项；R3 起进入纯 C# 战斗规则核心攻坚。

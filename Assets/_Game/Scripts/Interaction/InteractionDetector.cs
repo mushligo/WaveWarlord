@@ -27,13 +27,32 @@ namespace WaveWarlord.Interaction
         /// <summary>焦点变化时触发（变为无焦点时参数为 null）；焦点未变不触发。</summary>
         public event Action<IInteractable> FocusChanged;
 
+        /// <summary>成功触发交互时发出（供表现层订阅播放交互动画，玩法层不反向依赖表现层）。</summary>
+        public event Action<IInteractable> Interacted;
+
         public void TryInteract()
         {
-            if (focus != null && Time.time >= nextInteractTime)
+            TryInteract(out _);
+        }
+
+        public bool TryInteract(out Vector3 targetPosition)
+        {
+            targetPosition = transform.position;
+            if (focus == null || Time.time < nextInteractTime)
             {
-                nextInteractTime = Time.time + interactCooldown;
-                focus.Interact(gameObject);
+                return false;
             }
+
+            nextInteractTime = Time.time + interactCooldown;
+            if (focus is Component targetComponent)
+            {
+                targetPosition = targetComponent.transform.position;
+            }
+
+            IInteractable target = focus;
+            Interacted?.Invoke(target);
+            target.Interact(gameObject);
+            return true;
         }
 
         private void Update()

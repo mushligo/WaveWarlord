@@ -38,9 +38,15 @@ namespace WaveWarlord.Characters
         private Vector3 facingDirection;  // 水平、单位长度
         private Gait currentGait;
         private float verticalSpeed;      // 米/秒，向上为正
-
+        
         /// <summary>本帧水平期望速度向量（米/秒，y 恒为 0），供表现层只读消费。</summary>
         public Vector3 PlanarVelocity { get; private set; }
+
+        /// <summary>行走速度（米/秒），供表现层做速度归一化。</summary>
+        public float WalkSpeed => walkSpeed;
+
+        /// <summary>奔跑速度（米/秒），供表现层做速度归一化。</summary>
+        public float SprintSpeed => sprintSpeed;
 
         /// <summary>是否着地。注意：反映的是上一次 Move 时底部是否发生碰撞，不是实时探测。</summary>
         public bool IsGrounded => controller.isGrounded;

@@ -62,7 +62,10 @@ namespace WaveWarlord.Characters
 
         private void OnInteractPressed()
         {
-            detector.TryInteract();
+            if (detector.TryInteract(out Vector3 targetPosition))
+            {
+                motor.SetFacingDirection(targetPosition - transform.position);
+            }
         }
 
         private void OnSprintPressed()
