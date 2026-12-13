@@ -1,0 +1,23 @@
+{
+    "name": "WaveWarlord.Editor",
+    "rootNamespace": "WaveWarlord.Editor",
+    "references": [
+        "WaveWarlord.Runtime",
+        "WaveWarlord.Core",
+        "Unity.InputSystem",
+        "Unity.Cinemachine",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
